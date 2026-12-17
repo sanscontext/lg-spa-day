@@ -1,0 +1,165 @@
+alias: Washer Spa Day
+description: >-
+  Auto-pauses LG WM4000HWA after warm agitation for an 8h overnight Spa Day
+  soak and alerts mobile when ready to resume in the LG ThinQ app.
+mode: restart
+
+triggers:
+  - id: armed
+    trigger: state
+    entity_id: input_boolean.laundry_washer_spa_day_active
+    to: "on"
+  - id: disarmed
+    trigger: state
+    entity_id: input_boolean.laundry_washer_spa_day_active
+    to: "off"
+
+actions:
+  - if:
+      - condition: trigger
+        id: disarmed
+    then:
+      - stop: Cancelled manually
+  - if:
+      - condition: template
+        value_template: >-
+          {{ not is_state('binary_sensor.laundry_washer_remote_start', 'on')
+             or states('sensor.laundry_washer_current_status') not in ['detecting', 'prewash', 'running', 'pause'] }}
+    then:
+      - action: notify.mobile_app_<your_device>
+        data:
+          title: Washer Spa Day
+          message: >-
+            Start your wash cycle with Remote Start on first, then turn Spa Day on
+            (status={{ states('sensor.laundry_washer_current_status') }}).
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.laundry_washer_spa_day_active
+      - stop: Washer not ready
+  - if:
+      - condition: template
+        value_template: "{{ not is_state('sensor.laundry_washer_current_status', 'pause') }}"
+    then:
+      - wait_for_trigger:
+          - trigger: state
+            entity_id: sensor.laundry_washer_current_status
+            to:
+              - rinsing
+              - spinning
+              - end
+              - power_off
+              - error
+          - trigger: state
+            entity_id: binary_sensor.laundry_washer_remote_start
+            to: "off"
+            for: "00:00:15"
+        timeout: "00:25:00"
+        continue_on_timeout: true
+      - if:
+          - condition: template
+            value_template: "{{ wait.trigger is not none }}"
+        then:
+          - action: notify.mobile_app_<your_device>
+            data:
+              title: Washer Spa Day
+              message: >-
+                Spa Day stopped before pause (status={{ states('sensor.laundry_washer_current_status') }}).
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.laundry_washer_spa_day_active
+          - stop: Stopped before auto-pause
+      - action: select.select_option
+        target:
+          entity_id: select.laundry_washer_operation
+        data:
+          option: stop
+      - wait_template: "{{ is_state('sensor.laundry_washer_current_status', 'pause') }}"
+        timeout: "00:00:30"
+        continue_on_timeout: true
+      - if:
+          - condition: template
+            value_template: "{{ not wait.completed }}"
+        then:
+          - delay: "00:00:30"
+          - action: select.select_option
+            target:
+              entity_id: select.laundry_washer_operation
+            data:
+              option: stop
+          - wait_template: "{{ is_state('sensor.laundry_washer_current_status', 'pause') }}"
+            timeout: "00:00:30"
+            continue_on_timeout: true
+      - if:
+          - condition: template
+            value_template: "{{ not wait.completed }}"
+        then:
+          - action: notify.mobile_app_<your_device>
+            data:
+              title: Washer Spa Day Error
+              message: >-
+                Washer Spa Day failed to pause (status={{ states('sensor.laundry_washer_current_status') }}).
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.laundry_washer_spa_day_active
+          - stop: Pause failed
+      - action: notify.mobile_app_<your_device>
+        data:
+          title: Washer Spa Day
+          message: "Washer paused for 8h Spa Day soak."
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: sensor.laundry_washer_current_status
+        to:
+          - running
+          - rinsing
+          - spinning
+        for: "00:02:00"
+      - trigger: state
+        entity_id: sensor.laundry_washer_current_status
+        to:
+          - end
+          - power_off
+          - error
+    timeout: "08:00:00"
+    continue_on_timeout: true
+  - if:
+      - condition: template
+        value_template: "{{ wait.trigger is none }}"
+    then:
+      - action: notify.mobile_app_<your_device>
+        data:
+          title: Washer Spa Day Ready
+          message: "8h soak complete -- tap Resume in the LG ThinQ app (or press Start on the washer)."
+      - wait_for_trigger:
+          - trigger: state
+            entity_id: sensor.laundry_washer_current_status
+            to:
+              - end
+              - power_off
+        timeout: "12:00:00"
+        continue_on_timeout: true
+    else:
+      - if:
+          - condition: template
+            value_template: "{{ states('sensor.laundry_washer_current_status') in ['running', 'rinsing', 'spinning'] }}"
+        then:
+          - wait_for_trigger:
+              - trigger: state
+                entity_id: sensor.laundry_washer_current_status
+                to:
+                  - end
+                  - power_off
+            timeout: "04:00:00"
+            continue_on_timeout: true
+  - if:
+      - condition: template
+        value_template: "{{ states('sensor.laundry_washer_current_status') in ['end', 'power_off'] }}"
+    then:
+      - action: notify.mobile_app_<your_device>
+        data:
+          title: Washer Spa Day Complete
+          message: "Washer Spa Day complete -- laundry is ready!"
+  # Turn off the switch last so mode: restart on disarmed never cuts off a notification.
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.laundry_washer_spa_day_active
