@@ -1,8 +1,8 @@
 # LG WM4000HWA Cycle Reference
 
-Ground-truth cycle defaults and selectable ranges for LG `WM4000HWA` (`F3P2CYUBE__`, `US_Victor2_Refresh_Better_Steam(TN)`, modem `clip_hna_v2.9.244`), extracted from the washer's Home Assistant `smartthinq_sensors` `model_info` diagnostics.
+Ground-truth cycle defaults and selectable ranges for LG `WM4000HWA` extracted from the washer's Home Assistant `smartthinq_sensors` `model_info` diagnostics.
 
-Note: `model_info` defines exact default and selectable control options, while physical tub fill depth and drum agitation behavior come from washer firmware (with `Bedding`, `Delicates`, and `Hand Wash/Wool` known for deeper fills and no TurboWash jet spray).
+**Note**: `model_info` defines exact default and selectable control options, while physical tub fill depth and drum agitation behavior come from washer firmware (with `Bedding`, `Delicates`, and `Hand Wash/Wool` known for deeper fills and no TurboWash jet spray).
 
 ## Built-in Panel Courses (12 + Downloaded Slot)
 
@@ -22,8 +22,9 @@ Note: `model_info` defines exact default and selectable control options, while p
 | Spin Only | `SPIN_ONLY` | None | High (Drain Only..Extra High) | None | Off | Off | - |
 
 Notes for built-in courses:
+
 - All 12 built-in courses default to `Rinse: Normal`, `PreWash: Off`, `ColdWash: Off`, and `FreshCare: Off` (`freshCare` is selectable on all except `Tub Clean`).
-- The 13th dial position (`DOWNLOAD`) runs whichever single ThinQ SmartCourse is loaded in the washer's download slot (`maxDownloadCourseNum: 1`, currently `NEW_CLOTHES`).
+- The 13th dial position (`DOWNLOAD`) runs whichever single ThinQ SmartCourse is loaded in the washer's download slot (`maxDownloadCourseNum: 1`).
 
 ## ThinQ Downloaded SmartCourses (17)
 
@@ -40,7 +41,7 @@ SmartCourses define fixed defaults in `model_info` (only `freshCare` is marked s
 | Stain | Baby Clothes | `BABY_WEAR` | `NORMAL` | Hot | High | Normal | Extra Rinse (+1) | Off | PreWash On |
 | Fabric Care | Color Care | `COLOR_CARE` | `NORMAL` | Cold | Medium | Normal | Normal | On | - |
 | Fabric Care | Beachwear | `BEACH_WEAR` | `DELICATES` | Cold | Medium | Light | Normal | Off | - |
-| Fabric Care | New Clothes | `NEW_CLOTHES` | `NORMAL` | Cold | Low | Light | Normal | On | Currently loaded |
+| Fabric Care | New Clothes | `NEW_CLOTHES` | `NORMAL` | Cold | Low | Light | Normal | On | - |
 | Fabric Care | Denim | `DENIM` | `NORMAL` | Cold | Medium | Normal | Normal | On | - |
 | Fabric Care | Swimwear | `SWIMMING_WEAR` | `DELICATES` | Cold | Low | Light | Normal | Off | - |
 | Fabric Care | Delicate Dresses | `DELICATE_DRESSES` | `DELICATES` | Cold | Low | Light | Normal | Off | - |
@@ -51,9 +52,10 @@ SmartCourses define fixed defaults in `model_info` (only `freshCare` is marked s
 
 ## Spa Day Cycle Picks (Quick Reference)
 
-- **Phase 1 soak (high water, Warm, TurboWash Off):** `Bedding` (dial, bump Soil to `Heavy` for longer wash headroom), `Hand Wash/Wool` (ThinQ Download slot, gentler agitation), or `Towels` (dial, sturdy cottons only due to `Extra High` default spin).
-- **Phase 3 flush / Rehab Wash (thorough wash + rinse):** `Heavy Duty` or `Normal` with `Extra Rinse` enabled on the panel, or `Full Load Wash` SmartCourse (which bakes in `Heavy` soil, `Extra Rinse (+1)`, and `TurboWash Off`).
-- **Overnight wash headroom check:** Prefer `Heavy` soil (or `Soak` panel option) for Phase 1 so cumulative agitation bursts do not exhaust the wash phase and advance into Rinse before morning.
+- **Sturdy loads (deep fill, `Warm`, `TurboWash Off`, high spin):** `Towels` (dial, bump Soil to `Heavy`; `Extra High` spin default, selectable down to `High`) or `Heavy Duty` (dial, tap `TurboWash` off; `Heavy` soil and `Extra High` spin baked in).
+- **Bulky or gentler loads (`Warm`, `TurboWash Off`):** `Bedding` (dial, bump Soil to `Heavy`; firmware caps Spin at `Medium`, so dense loads may need a follow-up `Spin Only`) or `Hand Wash/Wool` (ThinQ Download slot, `Low` spin).
+- **Why `Heavy` soil matters:** The automation waits 25 minutes before pausing; bumping Soil to `Heavy` extends the wash phase (~35-40 min on `Bedding`, vs. ~24-29 min on `Normal` soil) so the washer does not drain into `Rinsing` before Home Assistant pauses it.
+- **Separate follow-up wash (Rehab Wash):** `Heavy Duty` or `Normal` with `Extra Rinse`, or the `Full Load Wash` SmartCourse (`Heavy` soil, `Extra Rinse (+1)`, `TurboWash Off`).
 
 ## Firmware Run States
 

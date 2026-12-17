@@ -35,18 +35,17 @@ entities:
 
 ## 4. Cycle Picks
 
-Keep **TurboWash Off** (deeper fill) and bump Soil to **Heavy** for extra pre-rinse wash-clock headroom (>25 min):
+Keep **TurboWash Off** (deeper fill) and bump Soil to **Heavy** so the wash runs past 25 minutes before rinsing:
 
 - **`Towels` (dial) or `Heavy Duty` (dial, tap TurboWash off):** Deep fill with **`Extra High`** (or `High`) spin so loads come out ready for the dryer.
 - **`Bedding` (dial):** Gentlest agitation for bulky items, but firmware caps Spin at **`Medium`**, which may need a follow-up `Spin Only` pass.
 
 ## 5. Run a Load
 
-1. Load laundry and enzymatic cleaner, select your cycle, hold **Remote Start** for 3 seconds, and start the wash from the washer panel or LG ThinQ phone app.
+1. Load laundry and enzymatic cleaner, select your cycle, hold **Remote Start** for 3 seconds, and start the wash **from the LG ThinQ phone app**.
 2. Turn **Washer Spa Day Active** ON in Home Assistant. (If you already paused the load first, turning it ON jumps straight to the soak wait.)
 3. Home Assistant pauses the washer after 25 minutes (`00:25:00`), confirms via push, waits 8 hours (`08:00:00`), and alerts you when ready to tap **Resume** in the LG app (or press Start on the panel).
-4. Leave **Washer Spa Day Active** ON after resuming -- Home Assistant turns it off automatically after sending the completion push. Turn the toggle OFF anytime to cancel early.
+4. Leave **Washer Spa Day Active** ON after resuming.  Home Assistant turns it off automatically after  it sends the completion push. Turn the toggle OFF anytime to cancel early.
 
-:::tip
-**Timing tip:** Edit `00:25:00` (warm wash window) or `08:00:00` (soak length) directly in the YAML if you want to shift morning completion to match daytime solar generation (for example, `15:30:00` for an evening start finishing mid-morning).
-:::
+> [!TIP]
+> **Timing tip:** Edit `00:25:00` (warm wash window) or `08:00:00` (soak length) directly in the YAML if you want to shift morning completion to match daytime solar generation (for example, `15:30:00` for an evening start finishing mid-morning).
